@@ -1,7 +1,7 @@
 # DXVK Manager
 
 A [Playnite](https://playnite.link/) extension that injects [DXVK](https://github.com/doitsujin/dxvk) (Direct3D → Vulkan) into your games straight from your library.
-
+*Made with AI.
 ## Features
 
 - **One-click inject / remove** per game, from the game panel or right-click menu
