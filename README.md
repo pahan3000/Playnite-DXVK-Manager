@@ -20,6 +20,14 @@ A [Playnite](https://playnite.link/) extension that injects [DXVK](https://githu
 - **Keeps injected games up to date** when a new DXVK release is installed
 - **Safe by default**: skips Easy Anti-Cheat games, and won't overwrite other mods' DLLs (OptiScaler, etc.). ReShade is handled automatically via ReShade Manager.
 
+My other playnite projects:
+
+| Project | Type | What it does |
+|---|---|---|
+| [FPS Limiter 3000](https://github.com/pahan3000/fps-limiter-3000) | Extension | Cap your framerate in Playnite. Fork of [mjd4219/playnite-fps-limiter](https://github.com/mjd4219/playnite-fps-limiter) |
+| [PlayniteGameOverlay](https://github.com/pahan3000/PlayniteGameOverlay) | Extension | In-game overlay for Playnite. Fork of [jonosellier/PlayniteGameOverlay](https://github.com/jonosellier/PlayniteGameOverlay) |
+| [Darker Helium](https://github.com/pahan3000/Darker-Helium) | Theme | Steam-inspired theme for Playnite Desktop Mode. Fork of [darklinkpower/Helium](https://github.com/darklinkpower/Helium) |
+
 ## Install
 
 1. Grab `DXVK_Manager_x.x.x.pext` from [Releases](../../releases).
