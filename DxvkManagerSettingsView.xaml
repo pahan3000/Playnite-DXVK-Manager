@@ -1,0 +1,787 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:DxvkManager" x:Class="DxvkManager.DxvkManagerSettingsView" FontWeight="Normal" mc:Ignorable="d" d:DesignWidth="560">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="DarkTheme.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+      <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+      <SolidColorBrush x:Key="SwitchTrackOffBrush" Color="#FF3D4149"/>
+      <SolidColorBrush x:Key="SwitchTrackOnBrush" Color="#FF1A9FFF"/>
+      <SolidColorBrush x:Key="SwitchThumbBrush" Color="#FFF5F6F7"/>
+      <Style x:Key="ToggleSwitchStyle" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToggleButton">
+              <Grid Background="Transparent">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="40"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StateLabel" Text="Off" Visibility="{DynamicResource Windows11Only}" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{DynamicResource DxvkText}"/>
+                <Grid Grid.Column="1" Width="40" Height="20">
+                  <Border x:Name="Track" CornerRadius="10" Background="{DynamicResource SwitchTrackOffBrush}" BorderBrush="{DynamicResource SwitchTrackBorderBrush}" BorderThickness="1"/>
+                  <Ellipse x:Name="Thumb" Width="{DynamicResource SwitchThumbSize}" Height="{DynamicResource SwitchThumbSize}" Fill="{DynamicResource SwitchThumbBrush}" HorizontalAlignment="Left" Margin="{DynamicResource SwitchThumbLeftMargin}"/>
+                </Grid>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Track" Property="Background" Value="{DynamicResource SwitchTrackOnBrush}"/>
+                  <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SwitchTrackOnBrush}"/>
+                  <Setter TargetName="StateLabel" Property="Text" Value="On"/>
+                  <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource SwitchThumbOnBrush}"/>
+                  <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                  <Setter TargetName="Thumb" Property="Margin" Value="{DynamicResource SwitchThumbRightMargin}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <!-- Both themes use separated cards instead of divider lines. -->
+      <Style x:Key="SwitchRowStyle" TargetType="Grid">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+      </Style>
+      <Style x:Key="SteamSettingsRow" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource UiCard}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+      </Style>
+      <Style x:Key="OptiSectionPanel" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+      </Style>
+      <SolidColorBrush x:Key="UiCard" Color="#FF23262E"/>
+      <SolidColorBrush x:Key="UiCardHover" Color="#FF3D4450"/>
+      <SolidColorBrush x:Key="UiBorder" Color="#FF23262E"/>
+      <SolidColorBrush x:Key="UiBorderHover" Color="#FF434953"/>
+      <SolidColorBrush x:Key="UiDivider" Color="#FF3D4450"/>
+      <SolidColorBrush x:Key="UiAccent" Color="#FF4A9EFF"/>
+      <Style x:Key="GlobalSettingsButton" TargetType="Button">
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="Background" Value="{DynamicResource UiButton}"/>
+        <Setter Property="Foreground" Value="#FFF1F3F6"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="12,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource UiButtonCornerRadius}">
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.86"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.70"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style TargetType="Button" BasedOn="{StaticResource GlobalSettingsButton}"/>
+      <Style x:Key="DownloadCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource UiCard}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource UiDivider}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+      </Style>
+      <Style x:Key="CardTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+      </Style>
+      <Style x:Key="CardDesc" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="Foreground" Value="{DynamicResource DxvkTextMuted}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+      </Style>
+      <Style x:Key="BadgeBase" TargetType="Border">
+        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6,1"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="BadgeGreen" TargetType="Border" BasedOn="{StaticResource BadgeBase}">
+        <Setter Property="Background" Value="#263DCF7A"/>
+        <Setter Property="BorderBrush" Value="#663DCF7A"/>
+      </Style>
+      <Style x:Key="BadgeTextGreen" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#FF3DCF7A"/>
+      </Style>
+      <!-- Primary action: "Install" until the item exists, then "Reinstall" in the same accent colour. Bind Tag to the installed flag. -->
+      <Style x:Key="InstallButton" TargetType="Button" BasedOn="{StaticResource GlobalSettingsButton}">
+        <Setter Property="Content" Value="Install"/>
+        <Setter Property="MinWidth" Value="88"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Background" Value="{DynamicResource UiPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiPrimaryText}"/>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+            <Setter Property="Content" Value="Reinstall"/>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="CardSecondaryButton" TargetType="Button" BasedOn="{StaticResource GlobalSettingsButton}">
+        <Setter Property="Margin" Value="8,0,0,0"/>
+      </Style>
+      <Style x:Key="PillTab" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource DxvkTextMuted}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Border x:Name="Pill" Background="Transparent" CornerRadius="14" Padding="16,5">
+                <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Pill" Property="Background" Value="{DynamicResource UiHeaderHover}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource DxvkText}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Pill" Property="Background" Value="{DynamicResource UiPrimary}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource UiPrimaryText}"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="DxvkPanel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource UiCard}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource UiDivider}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="Padding" Value="14,12"/>
+      </Style>
+      <!-- Global settings use the same enclosed section treatment as the per-game menu. -->
+      <ControlTemplate x:Key="UnifiedSectionTemplate" TargetType="Expander">
+        <Border x:Name="Outer" Background="{DynamicResource UiCard}" BorderBrush="{DynamicResource UiBorder}" BorderThickness="1" CornerRadius="{DynamicResource UiSectionCornerRadius}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" MinHeight="42"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="HeaderBg" Grid.Row="0" Background="Transparent" CornerRadius="{DynamicResource UiSectionHeaderCornerRadius}">
+              <Grid>
+                <Border x:Name="ExpandedAccent" Width="3" HorizontalAlignment="Left" Margin="0,8,0,8" CornerRadius="1.5" Background="{DynamicResource DxvkAccent}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <ToggleButton x:Name="HeaderToggle" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="13,0">
+                  <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                      <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Content" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                      </Border>
+                    </ControlTemplate>
+                  </ToggleButton.Template>
+                  <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                </ToggleButton>
+              </Grid>
+            </Border>
+            <Border x:Name="ContentBorder" Grid.Row="1" Visibility="Collapsed" BorderBrush="{DynamicResource UiDivider}" BorderThickness="0,1,0,0" Padding="14,12,14,14" Background="{DynamicResource DxvkBg}" CornerRadius="{DynamicResource UiSectionContentCornerRadius}">
+              <ContentPresenter ContentSource="Content"/>
+            </Border>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiCardHover}"/>
+          </Trigger>
+          <Trigger Property="IsExpanded" Value="True">
+            <Setter TargetName="ContentBorder" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiExpandedHeader}"/>
+            <Setter TargetName="ExpandedAccent" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <!-- Separate neutral cards follow Windows Settings; open state stays clear without arrows. -->
+      <ControlTemplate x:Key="Windows11SectionTemplate" TargetType="Expander">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" MinHeight="52"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Border x:Name="HeaderBg" Background="{DynamicResource UiCard}" CornerRadius="4">
+            <Grid>
+              <Border x:Name="ExpandedAccent" Width="3" HorizontalAlignment="Left" Margin="0,9,0,9" CornerRadius="1.5" Background="{DynamicResource DxvkAccent}" Visibility="Collapsed" Opacity="0.8" IsHitTestVisible="False"/>
+              <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Cursor="Hand" Padding="16,12" HorizontalContentAlignment="Stretch">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                      <ContentPresenter ContentSource="Content" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+              </ToggleButton>
+            </Grid>
+          </Border>
+          <ContentPresenter x:Name="ContentSite" Grid.Row="1" Visibility="Collapsed" ContentSource="Content" Margin="0,5,0,0"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiHeaderHover}"/>
+          </Trigger>
+          <Trigger Property="IsExpanded" Value="True">
+            <Setter TargetName="ContentSite" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiExpandedHeader}"/>
+            <Setter TargetName="ExpandedAccent" Property="Visibility" Value="Visible"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+      <Style x:Key="TreeBranchExpander" TargetType="Expander">
+        <Setter Property="IsExpanded" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource DxvkText}"/>
+        <Setter Property="Template" Value="{StaticResource Windows11SectionTemplate}"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <ScrollViewer Background="{DynamicResource DxvkBg}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,20,24,24" HorizontalAlignment="Stretch">
+      <!-- DXVK -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FolderIconGeometry}"/>
+            <TextBlock Text="DXVK" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <TextBlock Style="{StaticResource DxvkMutedText}" TextWrapping="Wrap" Margin="2,0,0,10"
+                     Visibility="{Binding NoInstalledBuilds, Converter={StaticResource BoolToVisibilityConverter}}"
+                     Text="No DXVK build is installed yet. Install one on the Downloads page and its folder and config will show up here."/>
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+              <RadioButton x:Name="CfgTabGeneral" Style="{StaticResource PillTab}" GroupName="BuildTabs" Content="General"/>
+              <RadioButton x:Name="CfgTabDxvk" Style="{StaticResource PillTab}" GroupName="BuildTabs" Content="DXVK" IsChecked="True"
+                           Visibility="{Binding StandardBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+              <RadioButton x:Name="CfgTabGplAsync" Style="{StaticResource PillTab}" GroupName="BuildTabs" Content="DXVK gplasync"
+                           Visibility="{Binding GplAsyncBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+              <RadioButton x:Name="CfgTabLowLatency" Style="{StaticResource PillTab}" GroupName="BuildTabs" Content="DXVK low latency"
+                           Visibility="{Binding LowLatencyBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+              <RadioButton x:Name="CfgTabGplAll" Style="{StaticResource PillTab}" GroupName="BuildTabs" Content="GPLAsync Low Latency (Recommended)"
+                           Visibility="{Binding GplAllBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabGeneral, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel Visibility="{Binding NoInstalledBuilds, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+              <Border Style="{StaticResource SteamSettingsRow}">
+                <StackPanel>
+                  <TextBlock Text="Default build" FontWeight="Normal" Margin="0,0,0,4"/>
+                  <ComboBox ItemsSource="{Binding InstalledVariantOptions}" SelectedItem="{Binding SelectedDefaultVariant}" DisplayMemberPath="Label" ToolTip="Games without a per-game override use this build. Only installed builds are listed."/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <TextBlock Text="Auto-inject after install" FontWeight="Normal" Margin="2,10,0,6"/>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="DirectX 7 games" VerticalAlignment="Center" ToolTip="DirectDraw / Direct3D 7 games get ddraw.dll from D7VK. Needs D7VK installed."/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoInjectD3D7OnInstall, Mode=TwoWay}"/>
+                </Grid>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="DirectX 8 games" VerticalAlignment="Center" ToolTip="Direct3D 8 games get d3d8.dll and d3d9.dll. Needs DXVK 2.4 or newer."/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoInjectD3D8OnInstall, Mode=TwoWay}"/>
+                </Grid>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="DirectX 9 games" VerticalAlignment="Center"/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoInjectD3D9OnInstall, Mode=TwoWay}"/>
+                </Grid>
+                <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="DirectX 10/11 games" VerticalAlignment="Center"/>
+                  <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.AutoInjectD3D11OnInstall, Mode=TwoWay}"/>
+                </Grid>
+                <TextBlock Text="Applies to new and already-installed games (installed ones are checked in the background after Playnite starts, and right after you turn a switch on). Easy Anti-Cheat games are skipped. If you remove DXVK from a game, it is not injected into that game again." TextWrapping="Wrap" Opacity="0.7" FontSize="11" Margin="0,2,0,4"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="Playnite shortcuts" FontWeight="Normal" Margin="2,10,0,6"/>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                <TextBlock Text="Per-game panel" VerticalAlignment="Center" ToolTip="Opens DXVK Manager for the selected library game."/>
+                <Grid Grid.Column="1">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox Text="{Binding Settings.PlayniteMenuHotkey, Mode=OneWay}" IsReadOnly="True" PreviewKeyDown="CapturePlayniteHotkey_PreviewKeyDown" ToolTip="Click here, then press any key or key combination."/>
+                  <Button Grid.Column="1" Content="Clear" Click="ClearPlayniteHotkey_Click" Margin="6,0,0,0" Padding="8,4"/>
+                </Grid>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                <TextBlock Text="Global settings" VerticalAlignment="Center" ToolTip="Opens this plugin's global settings window."/>
+                <Grid Grid.Column="1">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox Text="{Binding Settings.GlobalSettingsHotkey, Mode=OneWay}" IsReadOnly="True" PreviewKeyDown="CaptureGlobalSettingsHotkey_PreviewKeyDown" ToolTip="Click here, then press any key or key combination."/>
+                  <Button Grid.Column="1" Content="Clear" Click="ClearGlobalSettingsHotkey_Click" Margin="6,0,0,0" Padding="8,4"/>
+                </Grid>
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding NoInstalledBuilds, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabDxvk, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="DXVK folder" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,6">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenDxvkFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding DisplayDxvkFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <TextBlock Text="{Binding DxvkFolderStatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="dxvk.conf" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open folder" DockPanel.Dock="Right" MinWidth="88" Margin="8,0,0,0" Command="{Binding OpenStandardDxvkConfFolderCommand}"/>
+                  <TextBox Text="{Binding StandardDxvkConfPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <WrapPanel>
+                  <Button Content="Edit" Command="{Binding EditStandardDxvkConfValuesCommand}" Margin="0,0,6,0" MinWidth="110" ToolTip="Edit settings in a visual editor with descriptions."/>
+                  <Button Content="Reset to defaults" Command="{Binding ResetStandardDxvkConfCommand}" MinWidth="120" ToolTip="Restore the default config (the current one is kept as dxvk.conf.reset.bak)."/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource DxvkMutedText}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Starts empty. It is copied into a game's folder next to the DXVK DLLs when you inject, unless the game already has its own."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabGplAsync, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="DXVK gplasync folder" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,6">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenGplAsyncFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding EffectiveGplAsyncFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <TextBlock Text="{Binding GplAsyncFolderStatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="dxvk.conf" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open folder" DockPanel.Dock="Right" MinWidth="88" Margin="8,0,0,0" Command="{Binding OpenGplAsyncDxvkConfFolderCommand}"/>
+                  <TextBox Text="{Binding GplAsyncDxvkConfPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <WrapPanel>
+                  <Button Content="Edit" Command="{Binding EditGplAsyncDxvkConfValuesCommand}" Margin="0,0,6,0" MinWidth="110" ToolTip="Edit settings in a visual editor with descriptions."/>
+                  <Button Content="Reset to defaults" Command="{Binding ResetGplAsyncDxvkConfCommand}" MinWidth="120" ToolTip="Restore the default config (the current one is kept as dxvk.conf.reset.bak)."/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource DxvkMutedText}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Starts with the two gplasync options. It is copied into a game's folder next to the DXVK DLLs when you inject, unless the game already has its own."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabLowLatency, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="DXVK low latency folder" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,6">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenLowLatencyFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding EffectiveLowLatencyFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <TextBlock Text="{Binding LowLatencyFolderStatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="dxvk.conf" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open folder" DockPanel.Dock="Right" MinWidth="88" Margin="8,0,0,0" Command="{Binding OpenLowLatencyDxvkConfFolderCommand}"/>
+                  <TextBox Text="{Binding LowLatencyDxvkConfPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <WrapPanel>
+                  <Button Content="Edit" Command="{Binding EditLowLatencyDxvkConfValuesCommand}" Margin="0,0,6,0" MinWidth="110" ToolTip="Edit settings in a visual editor with descriptions."/>
+                  <Button Content="Reset to defaults" Command="{Binding ResetLowLatencyDxvkConfCommand}" MinWidth="120" ToolTip="Restore the default config (the current one is kept as dxvk.conf.reset.bak)."/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource DxvkMutedText}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Starts with the frame-pacing defaults (dxvk.framePace, dxvk.lowLatencyOffset, dxvk.lowLatencyAllowCpuFramesOverlap). Edit > Add known option lists every documented setting. It is copied into a game's folder next to the DXVK DLLs when you inject, unless the game already has its own."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=CfgTabGplAll, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="GPLAsync Low Latency (Recommended) folder" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,6">
+                  <Button Content="Open" DockPanel.Dock="Right" MinWidth="72" Margin="8,0,0,0" Command="{Binding OpenGplAllFolderCommand}" ToolTip="Open this folder in Explorer"/>
+                  <TextBox Text="{Binding EffectiveGplAllFolderPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <TextBlock Text="{Binding GplAllFolderStatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SteamSettingsRow}">
+              <StackPanel>
+                <TextBlock Text="dxvk.conf" FontWeight="Normal" Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                  <Button Content="Open folder" DockPanel.Dock="Right" MinWidth="88" Margin="8,0,0,0" Command="{Binding OpenGplAllDxvkConfFolderCommand}"/>
+                  <TextBox Text="{Binding GplAllDxvkConfPath, Mode=OneWay}" IsReadOnly="True"/>
+                </DockPanel>
+                <WrapPanel>
+                  <Button Content="Edit" Command="{Binding EditGplAllDxvkConfValuesCommand}" Margin="0,0,6,0" MinWidth="110" ToolTip="Edit settings in a visual editor with descriptions."/>
+                  <Button Content="Reset to defaults" Command="{Binding ResetGplAllDxvkConfCommand}" MinWidth="120" ToolTip="Restore the default config (the current one is kept as dxvk.conf.reset.bak)."/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource DxvkMutedText}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Starts empty, so the build's own defaults apply (async shader compilation and state cache on, max-frame-latency pacing). Edit lists every documented setting, including dxvk.framePace and the low-latency options. It is copied into a game's folder next to the DXVK DLLs when you inject, unless the game already has its own."/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </Expander>
+      <!-- Downloads -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource DownloadIconGeometry}"/>
+            <TextBlock Text="Downloads" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="TabDxvk" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="DXVK" IsChecked="True"/>
+            <RadioButton x:Name="TabGplAsync" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="DXVK gplasync"/>
+            <RadioButton x:Name="TabLowLatency" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="DXVK low latency"/>
+            <RadioButton x:Name="TabGplAll" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="GPLAsync Low Latency (Recommended)"/>
+            <RadioButton x:Name="TabD7vk" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="D7VK (DirectX 7)"/>
+          </StackPanel>
+          <StackPanel IsEnabled="{Binding ActionIdle}">
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabDxvk, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <WrapPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Standard DXVK"/>
+                    <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                  </WrapPanel>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="The standard DXVK build (doitsujin/dxvk)."/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding StandardBuildVersionText, StringFormat='Installed: {0}'}" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestCommand}" Tag="{Binding StandardBuildInstalled}" ToolTip="Download and install the latest standard DXVK build in Playnite."/>
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/doitsujin/dxvk" Click="OpenDownloadPage_Click" ToolTip="Open the official DXVK project page."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabGplAsync, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <WrapPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="DXVK gplasync"/>
+                    <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding GplAsyncBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                  </WrapPanel>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="The dxvk-gplasync fork with a persisted shader cache."/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding GplAsyncBuildVersionText, StringFormat='Installed: {0}'}" Visibility="{Binding GplAsyncBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding GplAsyncBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestGplAsyncCommand}" Tag="{Binding GplAsyncBuildInstalled}" ToolTip="Download and install the latest DXVK gplasync build in Playnite."/>
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://gitlab.com/Ph42oN/dxvk-gplasync" Click="OpenDownloadPage_Click" ToolTip="Open the DXVK gplasync project page."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabLowLatency, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <WrapPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="DXVK low latency"/>
+                    <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding LowLatencyBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                  </WrapPanel>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Community DXVK build with low-latency frame pacing (netborg-afps/dxvk-low-latency)."/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding LowLatencyBuildVersionText, StringFormat='Installed: {0}'}" Visibility="{Binding LowLatencyBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding LowLatencyBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestLowLatencyCommand}" Tag="{Binding LowLatencyBuildInstalled}" ToolTip="Download and install the latest DXVK low latency build in Playnite."/>
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/netborg-afps/dxvk-low-latency" Click="OpenDownloadPage_Click" ToolTip="Open the DXVK low-latency project page."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabGplAll, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <WrapPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="GPLAsync Low Latency (Recommended)"/>
+                    <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding GplAllBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                  </WrapPanel>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="All-in-one DXVK 2.6.x fork: async shader compilation, state cache and low-latency frame pacing (Digger1955/dxvk-gplall). Installs the GCC SSE2 build, which runs on any x86-64 CPU."/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding GplAllBuildVersionText, StringFormat='Installed: {0}'}" Visibility="{Binding GplAllBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding GplAllBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestGplAllCommand}" Tag="{Binding GplAllBuildInstalled}" ToolTip="Download and install the latest GPLAsync Low Latency (Recommended) build in Playnite."/>
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/Digger1955/dxvk-gplall" Click="OpenDownloadPage_Click" ToolTip="Open the DXVK-GPLALL project page."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel Visibility="{Binding IsChecked, ElementName=TabD7vk, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource DownloadCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <WrapPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="D7VK (DirectX 7)"/>
+                    <Border Style="{StaticResource BadgeGreen}" Visibility="{Binding D7vkBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="&#x2713; INSTALLED"/></Border>
+                  </WrapPanel>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Adds DirectDraw and Direct3D 7 (and 3/5/6) support through a Vulkan ddraw.dll (WinterSnowfall/d7vk), for 32-bit games from the DirectX 7 era. DirectX 8 needs no extra download: d3d8.dll is part of DXVK 2.4 and newer."/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="{Binding D7vkBuildVersionText, StringFormat='Installed: {0}'}" Visibility="{Binding D7vkBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                  <TextBlock Style="{StaticResource CardDesc}" Text="Not installed" Visibility="{Binding D7vkBuildInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Style="{StaticResource InstallButton}" Command="{Binding DownloadLatestD7vkCommand}" Tag="{Binding D7vkBuildInstalled}" ToolTip="Download and install the latest D7VK build in Playnite."/>
+                  <Button Style="{StaticResource CardSecondaryButton}" Content="Homepage" Tag="https://github.com/WinterSnowfall/d7vk" Click="OpenDownloadPage_Click" ToolTip="Open the D7VK project page."/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+          </StackPanel>
+          <Border Margin="0,6,0,0">
+            <Border.Style>
+              <Style TargetType="Border" BasedOn="{StaticResource DownloadCard}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding ActionStatusText}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding ActionStatusText}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel>
+              <TextBlock Text="{Binding ActionStatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <ProgressBar Height="8" Maximum="100" Value="{Binding ProgressValue}"
+                           IsIndeterminate="{Binding ProgressIndeterminate}"
+                           Visibility="{Binding ProgressVisibility}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Appearance -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource PaletteIconGeometry}"/>
+            <TextBlock Text="Appearance" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Theme preset" VerticalAlignment="Center"/>
+              <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Left" SelectedValuePath="Tag" SelectedValue="{Binding Settings.ThemePreset, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <ComboBoxItem Content="Steam" Tag="Steam"/>
+                <ComboBoxItem Content="Steam Dark" Tag="Steam Dark"/>
+                <ComboBoxItem Content="Windows 11" Tag="Windows 11"/>
+                <ComboBoxItem Content="Playnite theme" Tag="Playnite" ToolTip="Use the colors of the theme Playnite is running. Restart Playnite after changing its theme."/>
+              </ComboBox>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Glass effect" VerticalAlignment="Center"/>
+                <TextBlock Text="Translucent cards, soft sheen, and highlighted borders." Opacity="0.7" FontSize="11" TextWrapping="Wrap" Margin="0,3,8,0"/>
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.GlassEffect, Mode=TwoWay}" ToolTip="Apply the glass treatment to DXVK settings and panels."/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Top bar icon" VerticalAlignment="Center" ToolTip="Show the DXVK button in Playnite's top bar. Restart Playnite if the change does not apply immediately."/>
+              <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.ShowTopPanelIcon, Mode=TwoWay}"/>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Updates -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource UpdateIconGeometry}"/>
+            <TextBlock Text="Updates" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <StackPanel>
+              <WrapPanel>
+                <Button Command="{Binding CheckManagedUpdatesCommand}" Margin="0,0,8,0" MinWidth="166" MinHeight="34" Padding="10,5" ToolTip="Check for available DXVK updates.">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SearchIconGeometry}" Width="18" Height="18" Margin="0,0,8,0"/>
+                    <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+                <Button Content="Update now" Command="{Binding UpdateManagedComponentsCommand}" Visibility="{Binding HasAvailableUpdates, Converter={StaticResource BoolToVisibilityConverter}}"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding UpdateStatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Automatic updates" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+              <ComboBox Grid.Column="1" Width="250" ItemsSource="{Binding AutomaticUpdateChoices}" SelectedItem="{Binding SelectedAutomaticUpdate, Mode=TwoWay}" ToolTip="Choose when DXVK checks for updates and whether it installs them automatically."/>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Notifications -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource BellIconGeometry}"/>
+            <TextBlock Text="Notifications" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Injection" VerticalAlignment="Center"/>
+              <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.NotifyOnInject, Mode=TwoWay}"/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Updates" VerticalAlignment="Center"/>
+              <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.NotifyOnUpdateAvailable, Mode=TwoWay}"/>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Advanced -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SlidersIconGeometry}"/>
+            <TextBlock Text="Advanced" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Grid Style="{StaticResource SwitchRowStyle}" MinHeight="32" Margin="0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Verbose logging" VerticalAlignment="Center"/>
+                <TextBlock Text="Writes detection, auto-inject and injection details to Playnite's extensions.log to help troubleshoot problems." Opacity="0.7" FontSize="11" TextWrapping="Wrap" Margin="0,3,8,0"/>
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Settings.VerboseLogging, Mode=TwoWay}" ToolTip="Log extra detail. Warnings and errors are always logged."/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource SteamSettingsRow}">
+            <Button Content="Open log folder" HorizontalAlignment="Left" MinWidth="140" MinHeight="34" Padding="10,5" Command="{Binding OpenLogCommand}" ToolTip="Show Playnite's extensions.log in Explorer."/>
+          </Border>
+        </StackPanel>
+      </Expander>
+      <!-- Installed components -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource CubeIconGeometry}"/>
+            <TextBlock Text="Installed components" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel IsEnabled="{Binding ActionIdle}">
+          <Border Style="{StaticResource DownloadCard}" Visibility="{Binding StandardBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="DXVK" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding StandardBuildVersionText}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveStandardBuildCommand}" ToolTip="Remove the standard DXVK build (asks for confirmation)."/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}" Visibility="{Binding GplAsyncBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="DXVK gplasync" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding GplAsyncBuildVersionText}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveGplAsyncBuildCommand}" ToolTip="Remove the DXVK gplasync build (asks for confirmation)."/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}" Visibility="{Binding LowLatencyBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="DXVK low latency" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding LowLatencyBuildVersionText}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveLowLatencyBuildCommand}" ToolTip="Remove the DXVK low latency build (asks for confirmation)."/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}" Visibility="{Binding GplAllBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="GPLAsync Low Latency (Recommended)" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding GplAllBuildVersionText}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveGplAllBuildCommand}" ToolTip="Remove the GPLAsync Low Latency (Recommended) build (asks for confirmation)."/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource DownloadCard}" Visibility="{Binding D7vkBuildInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="D7VK (DirectX 7)" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource CardDesc}" Text="{Binding D7vkBuildVersionText}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Style="{StaticResource CardSecondaryButton}" Content="Remove" MinWidth="72" VerticalAlignment="Center" Command="{Binding RemoveD7vkBuildCommand}" ToolTip="Remove the D7VK build (asks for confirmation)."/>
+            </Grid>
+          </Border>
+          <TextBlock Style="{StaticResource CardDesc}" Text="Nothing installed." Margin="2,4,0,0" Visibility="{Binding NothingInstalledAtAll, Converter={StaticResource BoolToVisibilityConverter}}"/>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

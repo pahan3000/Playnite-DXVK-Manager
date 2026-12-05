@@ -1,0 +1,273 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:DxvkManager" x:Class="DxvkManager.GameSettingsView" FontWeight="Normal" mc:Ignorable="d" d:DesignWidth="520">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="DarkTheme.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+      <!-- Styling for the per-game window; global settings keep their own theme. -->
+      <Style x:Key="MenuButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="Background" Value="{DynamicResource UiButton}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="#FFF1F3F6"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource UiGameButtonCornerRadius}">
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.86"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.70"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="MenuPrimaryButton" TargetType="Button" BasedOn="{StaticResource MenuButton}">
+        <Setter Property="Background" Value="{DynamicResource UiPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiPrimaryText}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+      </Style>
+      <Style x:Key="InjectButton" TargetType="Button" BasedOn="{StaticResource MenuButton}">
+        <Setter Property="Background" Value="{DynamicResource UiPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiPrimaryText}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Grid>
+                <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="8" BorderThickness="1" BorderBrush="#33FFFFFF">
+                  <Grid>
+                    <Border CornerRadius="8" IsHitTestVisible="False">
+                      <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                          <GradientStop Color="#26FFFFFF" Offset="0"/>
+                          <GradientStop Color="#00FFFFFF" Offset="0.55"/>
+                          <GradientStop Color="#1A000000" Offset="1"/>
+                        </LinearGradientBrush>
+                      </Border.Background>
+                    </Border>
+                    <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.92"/>
+                  <Setter TargetName="Surface" Property="BorderBrush" Value="#66FFFFFF"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Surface" Property="Opacity" Value="0.78"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="RemoveButton" TargetType="Button" BasedOn="{StaticResource InjectButton}">
+        <Setter Property="Background" Value="{DynamicResource UiButton}"/>
+        <Setter Property="Foreground" Value="#FFF1F3F6"/>
+      </Style>
+      <!-- Accordion palette -->
+      <SolidColorBrush x:Key="UiCard" Color="#FF23262E"/>
+      <SolidColorBrush x:Key="UiCardHover" Color="#FF3D4450"/>
+      <SolidColorBrush x:Key="UiBorder" Color="#FF23262E"/>
+      <SolidColorBrush x:Key="UiBorderHover" Color="#FF434953"/>
+      <SolidColorBrush x:Key="UiDivider" Color="#FF3D4450"/>
+      <SolidColorBrush x:Key="UiAccent" Color="#FF4A9EFF"/>
+      <SolidColorBrush x:Key="UiAccentSoft" Color="#14253A"/>
+      <SolidColorBrush x:Key="UiDanger" Color="#FFE05A5A"/>
+      <SolidColorBrush x:Key="UiDangerSoft" Color="#2A1B1D"/>
+      <Style x:Key="ToggleSwitchStyle" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToggleButton">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="42"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StateLabel" Text="Off" Visibility="{DynamicResource Windows11Only}" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{DynamicResource DxvkText}"/>
+                <Grid Grid.Column="1" Width="42" Height="22">
+                  <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource GameSwitchTrackOff}" BorderBrush="{DynamicResource GameSwitchTrackBorder}" BorderThickness="1"/>
+                  <Ellipse x:Name="Thumb" Width="{DynamicResource SwitchThumbSize}" Height="{DynamicResource SwitchThumbSize}" Fill="{DynamicResource GameSwitchThumb}" HorizontalAlignment="Left" Margin="{DynamicResource GameSwitchThumbLeftMargin}"/>
+                </Grid>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Track" Property="Background" Value="{DynamicResource UiAccent}"/>
+                  <Setter TargetName="StateLabel" Property="Text" Value="On"/>
+                  <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource UiAccent}"/>
+                  <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource GameSwitchThumbOn}"/>
+                  <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                  <Setter TargetName="Thumb" Property="Margin" Value="{DynamicResource GameSwitchThumbRightMargin}"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="SwitchRowStyle" TargetType="Grid">
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="Margin" Value="0,0,0,1"/>
+      </Style>
+      <!-- Section/accordion: flatter and less boxy than the old tree-branch card -->
+      <Style x:Key="TreeBranchExpander" TargetType="Expander">
+        <Setter Property="IsExpanded" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource DxvkText}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Expander">
+              <Border x:Name="Outer" Background="{DynamicResource UiCard}" BorderBrush="{DynamicResource UiBorder}" BorderThickness="1" CornerRadius="{DynamicResource UiSectionCornerRadius}">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" MinHeight="42"/>
+                    <RowDefinition Height="Auto"/>
+                  </Grid.RowDefinitions>
+                  <Border x:Name="HeaderBg" Grid.Row="0" Background="Transparent" CornerRadius="{DynamicResource UiSectionHeaderCornerRadius}">
+                    <Grid>
+                      <Border x:Name="ExpandedAccent" Width="3" HorizontalAlignment="Left" Margin="0,8,0,8" CornerRadius="1.5" Background="{DynamicResource DxvkAccent}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                      <ToggleButton x:Name="HeaderToggle" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="13,0">
+                        <ToggleButton.Template>
+                          <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                              <ContentPresenter ContentSource="Content" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </Border>
+                          </ControlTemplate>
+                        </ToggleButton.Template>
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                      </ToggleButton>
+                    </Grid>
+                  </Border>
+                  <Border x:Name="ContentBorder" Grid.Row="1" Visibility="Collapsed" BorderBrush="{DynamicResource UiDivider}" BorderThickness="0,1,0,0" Padding="14,12,14,14" Background="{DynamicResource DxvkBg}" CornerRadius="{DynamicResource UiSectionContentCornerRadius}">
+                    <ContentPresenter ContentSource="Content"/>
+                  </Border>
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+                  <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiCardHover}"/>
+                </Trigger>
+                <Trigger Property="IsExpanded" Value="True">
+                  <Setter TargetName="ContentBorder" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="HeaderBg" Property="Background" Value="{DynamicResource UiExpandedHeader}"/>
+                  <Setter TargetName="ExpandedAccent" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource UiBorderHover}"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="720" Padding="0" Background="{DynamicResource DxvkBg}">
+    <StackPanel Margin="14,12,14,14" MinWidth="460" MaxWidth="500">
+      <Grid Margin="0,0,0,16" HorizontalAlignment="Stretch">
+        <Button Command="{Binding InjectCommand}" Visibility="{Binding InjectButtonVisibility}" Style="{StaticResource InjectButton}" Padding="16,0" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Path Data="M 0,0 L 10,6 L 0,12 Z" Fill="{DynamicResource UiPrimaryText}" Width="10" Height="12" Stretch="Fill" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="Inject DXVK" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource UiPrimaryText}"/>
+          </StackPanel>
+        </Button>
+        <Button Command="{Binding RemoveCommand}" Visibility="{Binding RemoveButtonVisibility}" Style="{StaticResource RemoveButton}" Padding="16,0" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Path Data="M 2,4 L 14,4 M 5,2 L 11,2 M 4,5 L 5,14 L 11,14 L 12,5 M 7,7 L 7,12 M 9,7 L 9,12" Stroke="{DynamicResource DxvkText}" StrokeThickness="1.5" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="Remove DXVK" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+      <!-- Detection -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="True">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SearchIconGeometry}"/>
+            <TextBlock Text="Detection" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <TextBlock Style="{StaticResource DxvkMutedText}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding DetectedApiText}"/>
+          <TextBlock Style="{StaticResource DxvkMutedText}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{Binding DetectedArchitectureText}"/>
+          <DockPanel Margin="0,12,0,0">
+            <Button Content="Browse exe" DockPanel.Dock="Right" MinWidth="108" Command="{Binding BrowseExeCommand}" Margin="8,0,0,0"/>
+            <ComboBox ItemsSource="{Binding VersionPresetOptions}" SelectedItem="{Binding SelectedPreset}" DisplayMemberPath="Label"/>
+          </DockPanel>
+        </StackPanel>
+      </Expander>
+      <!-- DXVK build -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource PuzzleIconGeometry}"/>
+            <TextBlock Text="DXVK build" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <ComboBox ItemsSource="{Binding VariantOptions}" SelectedItem="{Binding SelectedVariant}" DisplayMemberPath="Label" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Expander>
+      <!-- Config editor -->
+      <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource LayersIconGeometry}"/>
+            <TextBlock Text="Config editor" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Expander.Header>
+        <StackPanel>
+          <TextBlock Text="dxvk.conf" FontWeight="Normal" Margin="0,8,0,4"/>
+          <TextBlock Style="{StaticResource DxvkMutedText}" TextWrapping="Wrap" Margin="0,0,0,6" Text="The config lives in the game folder next to the DXVK DLLs. Only the options the selected build supports are listed."/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Edit" Command="{Binding EditGameDxvkConfValuesCommand}" MinWidth="80" Margin="0,0,8,0" ToolTip="Edit settings in a visual editor with descriptions."/>
+            <Button Content="Reset" Command="{Binding ResetGameDxvkConfCommand}" MinWidth="80" Margin="0,0,8,0" ToolTip="Restore the default config (the current one is kept as dxvk.conf.reset.bak)."/>
+            <Button Content="Open folder" Command="{Binding OpenGameDxvkConfFolderCommand}" MinWidth="96" ToolTip="Open the game folder containing dxvk.conf"/>
+          </StackPanel>
+        </StackPanel>
+      </Expander>
+      <!-- Status -->
+      <Border Background="{DynamicResource DxvkPanelBg}" BorderBrush="{DynamicResource DxvkBorder}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,10,0,0">
+        <StackPanel>
+          <TextBlock Text="{Binding StatusText}" Style="{StaticResource DxvkStatusText}" TextWrapping="Wrap"/>
+          <ProgressBar IsIndeterminate="True" Height="3" Margin="0,8,0,0" Visibility="{Binding Busy, Converter={StaticResource BoolToVisibilityConverter}}"/>
+        </StackPanel>
+      </Border>
+      <!-- Footer actions -->
+      <DockPanel Margin="0,14,0,0" LastChildFill="False">
+        <Button Content="Close" Command="{Binding CloseCommand}" MinWidth="80" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="8,0,0,0" Style="{StaticResource MenuButton}"/>
+        <Button Command="{Binding OpenGlobalSettingsCommand}" MinWidth="120" DockPanel.Dock="Left" HorizontalAlignment="Left" ToolTip="Open DXVK Manager global settings (folders, downloads, hotkeys, updates)" Style="{StaticResource MenuButton}">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource GearIconGeometry}"/>
+            <TextBlock Text="Global settings" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </DockPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

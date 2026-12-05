@@ -1,0 +1,6 @@
+Id: d3434642-aab1-4800-b66f-4f7503b029bb
+Name: DXVK Manager
+Author: pahan3000
+Version: 1.0.0
+Module: DxvkManager.dll
+Type: GenericPlugin

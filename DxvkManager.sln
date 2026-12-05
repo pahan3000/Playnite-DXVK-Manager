@@ -1,0 +1,16 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DxvkManager", "DxvkManager.csproj", "{A079B3A1-DFF9-4C98-A5A7-13267F6D0C39}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A079B3A1-DFF9-4C98-A5A7-13267F6D0C39}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A079B3A1-DFF9-4C98-A5A7-13267F6D0C39}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A079B3A1-DFF9-4C98-A5A7-13267F6D0C39}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A079B3A1-DFF9-4C98-A5A7-13267F6D0C39}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

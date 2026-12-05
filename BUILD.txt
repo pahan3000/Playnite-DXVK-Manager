@@ -1,0 +1,20 @@
+DXVK Manager — build from source (Windows)
+
+Requirements:
+  - Visual Studio 2019/2022 with ".NET desktop development" workload
+    (.NET Framework 4.6.2 targeting pack + WPF)
+  - MSBuild (comes with VS)
+
+Build + pack:
+  1. Open this folder
+  2. Double-click pack.cmd
+     OR:  powershell -NoProfile -ExecutionPolicy Bypass -File .\pack.ps1
+  3. Install the .pext from dist\
+
+Manual:
+  msbuild DxvkManager.csproj /p:Configuration=Release /p:Platform=AnyCPU
+  then run pack.ps1 -SkipBuild if you only need to re-pack
+
+Notes:
+  - lib\ contains Playnite.SDK.dll and Newtonsoft.Json.dll (no NuGet restore needed)
+  - Extension Id is d3434642-aab1-4800-b66f-4f7503b029bb (unique; safe with ReShade Manager)
